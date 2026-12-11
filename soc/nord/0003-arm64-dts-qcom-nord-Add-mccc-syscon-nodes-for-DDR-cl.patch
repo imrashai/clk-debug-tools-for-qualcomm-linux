@@ -1,0 +1,59 @@
+From 5fedf0c30afe5ac6b575c70b9f0cfe4049e9c3e2 Mon Sep 17 00:00:00 2001
+From: Sachin Gupta <sachgupt@qti.qualcomm.com>
+Date: Fri, 11 Dec 2026 18:15:15 +0530
+Subject: [PATCH 3/3] arm64: dts: qcom: nord: Add mccc syscon nodes for DDR
+ clock measurement
+
+Add mccc0-mccc3 syscon device nodes and wire them to the nwgcc
+clock controller via qcom,mccc{0-3} phandles, enabling DDR clock
+frequency measurement on the Nord platform.
+
+Change-Id: I4401782501db66120b8474e4205d4fb0c72cbcd5
+Signed-off-by: Taniya Das <taniya.das@oss.qualcomm.com>
+---
+ arch/arm64/boot/dts/qcom/nord-embedded.dtsi | 24 +++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/nord-embedded.dtsi b/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
+index 149166d3b7a5..eaa2c2928d86 100644
+--- a/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
++++ b/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
+@@ -2885,11 +2885,35 @@ segcc: clock-controller@8a00000 {
+ 		#power-domain-cells = <1>;
+ 	};
+ 
++	mccc0: syscon@2108A000 {
++		compatible = "syscon";
++		reg = <0x0 0x2108A000 0x0 0x54>;
++	};
++
++	mccc1: syscon@2208A000 {
++		compatible = "syscon";
++		reg = <0x0 0x2208A000 0x0 0x54>;
++	};
++
++	mccc2: syscon@2308A000 {
++		compatible = "syscon";
++		reg = <0x0 0x2308A000 0x0 0x54>;
++	};
++
++	mccc3: syscon@2408A000 {
++		compatible = "syscon";
++		reg = <0x0 0x2408A000 0x0 0x54>;
++	};
++
+ 	nwgcc: clock-controller@8b00000 {
+ 		compatible = "qcom,nord-nwgcc";
+ 		reg = <0x0 0x08b00000 0x0 0xf4200>;
+ 		clocks = <&bi_tcxo_div2>,
+ 			 <&sleep_clk>;
++		qcom,mccc0 = <&mccc0>;
++		qcom,mccc1 = <&mccc1>;
++		qcom,mccc2 = <&mccc2>;
++		qcom,mccc3 = <&mccc3>;
+ 		#clock-cells = <1>;
+ 		#reset-cells = <1>;
+ 		#power-domain-cells = <1>;
+-- 
+2.34.1
+

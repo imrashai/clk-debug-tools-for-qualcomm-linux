@@ -1,0 +1,136 @@
+From dcfc09ab26f8e2889c96b4222086c3300e33d0ce Mon Sep 17 00:00:00 2001
+From: Sachin Gupta <sachgupt@qti.qualcomm.com>
+Date: Fri, 11 Dec 2026 18:01:53 +0530
+Subject: [PATCH 1/3] dt-bindings: clock: Add debug mux IDs for Nord clock
+ controllers
+
+Add DEBUG_MUX clock IDs to the dt-binding headers for GCC, CAMCC,
+DISPCC, GPUCC, GPU2CC, NEGCC, NWGCC, SEGCC, VIDEOCC, and GLYMUR
+VIDEOCC on the Nord platform.
+
+Change-Id: Ia7ebeb866c46c619b6724d6657d8e01a0e252ca0
+Signed-off-by: Taniya Das <taniya.das@oss.qualcomm.com>
+---
+ include/dt-bindings/clock/qcom,glymur-videocc.h | 1 +
+ include/dt-bindings/clock/qcom,nord-camcc.h     | 1 +
+ include/dt-bindings/clock/qcom,nord-dispcc.h    | 1 +
+ include/dt-bindings/clock/qcom,nord-gcc.h       | 1 +
+ include/dt-bindings/clock/qcom,nord-gpu2cc.h    | 2 ++
+ include/dt-bindings/clock/qcom,nord-gpucc.h     | 1 +
+ include/dt-bindings/clock/qcom,nord-negcc.h     | 1 +
+ include/dt-bindings/clock/qcom,nord-nwgcc.h     | 1 +
+ include/dt-bindings/clock/qcom,nord-segcc.h     | 1 +
+ 9 files changed, 10 insertions(+)
+
+diff --git a/include/dt-bindings/clock/qcom,glymur-videocc.h b/include/dt-bindings/clock/qcom,glymur-videocc.h
+index 98c0debef8fa..a6ed29f43401 100644
+--- a/include/dt-bindings/clock/qcom,glymur-videocc.h
++++ b/include/dt-bindings/clock/qcom,glymur-videocc.h
+@@ -27,6 +27,7 @@
+ #define VIDEO_CC_SLEEP_CLK_SRC					17
+ #define VIDEO_CC_XO_CLK						18
+ #define VIDEO_CC_XO_CLK_SRC					19
++#define VIDEO_CC_DEBUG_MUX					20
+ 
+ /* VIDEO_CC power domains */
+ #define VIDEO_CC_MVS0_GDSC					0
+diff --git a/include/dt-bindings/clock/qcom,nord-camcc.h b/include/dt-bindings/clock/qcom,nord-camcc.h
+index 655fef2084a5..f2f48308f8b2 100644
+--- a/include/dt-bindings/clock/qcom,nord-camcc.h
++++ b/include/dt-bindings/clock/qcom,nord-camcc.h
+@@ -141,6 +141,7 @@
+ #define CAM_CC_TOP_SFE_LITE_2_CLK				131
+ #define CAM_CC_TPG_CSIPHY_RX_CLK				132
+ #define CAM_CC_XO_CLK_SRC					133
++#define CAM_CC_DEBUG_MUX					134
+ 
+ /* CAM_CC power domains */
+ #define CAM_CC_IFE_0_GDSC					0
+diff --git a/include/dt-bindings/clock/qcom,nord-dispcc.h b/include/dt-bindings/clock/qcom,nord-dispcc.h
+index 219facbbda10..7e9d27a2066b 100644
+--- a/include/dt-bindings/clock/qcom,nord-dispcc.h
++++ b/include/dt-bindings/clock/qcom,nord-dispcc.h
+@@ -102,6 +102,7 @@
+ #define MDSS_DISP_CC_SM_DIV_CLK_SRC				92
+ #define MDSS_DISP_CC_XO_CLK					93
+ #define MDSS_DISP_CC_XO_CLK_SRC					94
++#define MDSS_DISP_CC_DEBUG_MUX					95
+ 
+ /* DISP_CC_0 and DISP_CC_1 power domains */
+ #define MDSS_DISP_CC_MDSS_CORE_GDSC				0
+diff --git a/include/dt-bindings/clock/qcom,nord-gcc.h b/include/dt-bindings/clock/qcom,nord-gcc.h
+index 8fbde162c859..acd80d696d9c 100644
+--- a/include/dt-bindings/clock/qcom,nord-gcc.h
++++ b/include/dt-bindings/clock/qcom,nord-gcc.h
+@@ -98,6 +98,7 @@
+ #define GCC_QUPV3_WRAP3_S0_CLK_SRC				88
+ #define GCC_QUPV3_WRAP3_S_AHB_CLK				89
+ #define GCC_SMMU_PCIE_QTC_VOTE_CLK				90
++#define GCC_DEBUG_MUX						91
+ 
+ /* GCC power domains */
+ #define GCC_PCIE_A_GDSC						0
+diff --git a/include/dt-bindings/clock/qcom,nord-gpu2cc.h b/include/dt-bindings/clock/qcom,nord-gpu2cc.h
+index 3886af669c61..994ef0ca6585 100644
+--- a/include/dt-bindings/clock/qcom,nord-gpu2cc.h
++++ b/include/dt-bindings/clock/qcom,nord-gpu2cc.h
+@@ -28,6 +28,8 @@
+ #define GPU_2_CC_PLL0						18
+ #define GPU_2_CC_PLL1						19
+ #define GPU_2_CC_SLEEP_CLK					20
++#define GPU_2_CC_DEBUG_MUX					21
++#define GPU_2_CC_EN_DEBUG_MUX					22
+ 
+ /* GPU_2_CC power domains */
+ #define GPU_2_CC_CX_GDSC					0
+diff --git a/include/dt-bindings/clock/qcom,nord-gpucc.h b/include/dt-bindings/clock/qcom,nord-gpucc.h
+index 3cc348be5668..cb6e29576e2b 100644
+--- a/include/dt-bindings/clock/qcom,nord-gpucc.h
++++ b/include/dt-bindings/clock/qcom,nord-gpucc.h
+@@ -31,6 +31,7 @@
+ #define GPU_CC_PLL0						21
+ #define GPU_CC_PLL1						22
+ #define GPU_CC_SLEEP_CLK					23
++#define GPU_CC_DEBUG_MUX					24
+ 
+ /* GPU_CC power domains */
+ #define GPU_CC_CX_GDSC						0
+diff --git a/include/dt-bindings/clock/qcom,nord-negcc.h b/include/dt-bindings/clock/qcom,nord-negcc.h
+index ad9ff389956d..ff751cc4431d 100644
+--- a/include/dt-bindings/clock/qcom,nord-negcc.h
++++ b/include/dt-bindings/clock/qcom,nord-negcc.h
+@@ -96,6 +96,7 @@
+ #define NE_GCC_USB3_SEC_PHY_COM_AUX_CLK				86
+ #define NE_GCC_USB3_SEC_PHY_PIPE_CLK				87
+ #define NE_GCC_USB3_SEC_PHY_PIPE_CLK_SRC			88
++#define NE_GCC_DEBUG_MUX					89
+ 
+ /* NE_GCC power domains */
+ #define NE_GCC_UFS_MEM_PHY_GDSC					0
+diff --git a/include/dt-bindings/clock/qcom,nord-nwgcc.h b/include/dt-bindings/clock/qcom,nord-nwgcc.h
+index 8beaa129aa81..bf546f6a0ffb 100644
+--- a/include/dt-bindings/clock/qcom,nord-nwgcc.h
++++ b/include/dt-bindings/clock/qcom,nord-nwgcc.h
+@@ -52,6 +52,7 @@
+ #define NW_GCC_VIDEO_AXI0C_CLK					42
+ #define NW_GCC_VIDEO_AXI1_CLK					43
+ #define NW_GCC_VIDEO_XO_CLK					44
++#define NW_GCC_DEBUG_MUX					45
+ 
+ /* NW_GCC power domains */
+ 
+diff --git a/include/dt-bindings/clock/qcom,nord-segcc.h b/include/dt-bindings/clock/qcom,nord-segcc.h
+index de4539b99985..f2d9a66bb3d1 100644
+--- a/include/dt-bindings/clock/qcom,nord-segcc.h
++++ b/include/dt-bindings/clock/qcom,nord-segcc.h
+@@ -86,6 +86,7 @@
+ #define SE_GCC_QUPV3_WRAP1_S_AHB_CLK				76
+ #define SE_GCC_EMAC0_CNOC_APB_CLK				77
+ #define SE_GCC_EMAC1_CNOC_APB_CLK				78
++#define SE_GCC_DEBUG_MUX					79
+ 
+ /* SE_GCC power domains */
+ #define SE_GCC_EMAC0_GDSC					0
+-- 
+2.34.1
+

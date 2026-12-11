@@ -1,0 +1,653 @@
+From 878ae112ccd76e179a300197ba605fd5912f11ce Mon Sep 17 00:00:00 2001
+From: Sachin Gupta <sachgupt@qti.qualcomm.com>
+Date: Fri, 11 Dec 2026 17:54:49 +0530
+Subject: [PATCH 2/3] clk: debugcc: Add debug mux support for Nord
+
+Add clk_debug_mux instances for GCC, CAMCC, DISPCC0, DISPCC1,
+GPUCC, GPU2CC, NEGCC, NWGCC, SEGCC, and VIDEOCC on the Nord
+platform. This enables clock frequency measurement via the
+debugcc interface.
+
+NWGCC additionally registers MC_CC{0-3} debug muxes via
+syscon phandles for DRAM clock measurement.
+
+Change-Id: I932f0d04045be87f1a78c633133988b8970392f9
+Signed-off-by: Taniya Das <taniya.das@oss.qualcomm.com>
+---
+ drivers/clk/qcom/camcc-nord.c     |  24 +++++++
+ drivers/clk/qcom/dispcc0-nord.c   |  24 +++++++
+ drivers/clk/qcom/dispcc1-nord.c   |  24 +++++++
+ drivers/clk/qcom/gcc-nord.c       |  26 +++++++
+ drivers/clk/qcom/gpu2cc-nord.c    |  51 ++++++++++++++
+ drivers/clk/qcom/gpucc-nord.c     |  24 +++++++
+ drivers/clk/qcom/negcc-nord.c     |  26 +++++++
+ drivers/clk/qcom/nwgcc-nord.c     | 109 ++++++++++++++++++++++++++++++
+ drivers/clk/qcom/segcc-nord.c     |  26 +++++++
+ drivers/clk/qcom/videocc-glymur.c |  24 +++++++
+ 10 files changed, 358 insertions(+)
+
+diff --git a/drivers/clk/qcom/camcc-nord.c b/drivers/clk/qcom/camcc-nord.c
+index 9e3c40cb3ad5..0ea91b185980 100644
+--- a/drivers/clk/qcom/camcc-nord.c
++++ b/drivers/clk/qcom/camcc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -2716,6 +2717,28 @@ static struct gdsc cam_cc_ipe_1_gdsc = {
+ 	.flags = HW_CTRL_TRIGGER | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct clk_debug_mux cam_cc_debug_mux = {
++	.debug_offset = 0x150F8,
++	.post_div_offset = 0x14004,
++	.cbcr_offset = 0x14008,
++	.src_sel_mask = 0xFF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 4,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "cam_cc_debug_mux",
++			.parent_data = &(const struct clk_parent_data) {
++				.fw_name = "nw_gcc_debug_mux",
++				.name = "nw_gcc_debug_mux",
++			},
++			.num_parents = 1,
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *cam_cc_nord_clocks[] = {
+ 	[CAM_CC_CAMNOC_DCD_XO_CLK] = &cam_cc_camnoc_dcd_xo_clk.clkr,
+ 	[CAM_CC_CAMNOC_NRT_AXI_CLK] = &cam_cc_camnoc_nrt_axi_clk.clkr,
+@@ -2846,6 +2869,7 @@ static struct clk_regmap *cam_cc_nord_clocks[] = {
+ 	[CAM_CC_TOP_SFE_LITE_2_CLK] = &cam_cc_top_sfe_lite_2_clk.clkr,
+ 	[CAM_CC_TPG_CSIPHY_RX_CLK] = &cam_cc_tpg_csiphy_rx_clk.clkr,
+ 	[CAM_CC_XO_CLK_SRC] = &cam_cc_xo_clk_src.clkr,
++	[CAM_CC_DEBUG_MUX] = &cam_cc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *cam_cc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/dispcc0-nord.c b/drivers/clk/qcom/dispcc0-nord.c
+index 835aba159613..ae827d5ad0eb 100644
+--- a/drivers/clk/qcom/dispcc0-nord.c
++++ b/drivers/clk/qcom/dispcc0-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -1829,6 +1830,28 @@ static struct gdsc mdss_0_disp_cc_mdss_core_int2_gdsc = {
+ 	.flags = HW_CTRL_TRIGGER | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct clk_debug_mux disp_cc_0_debug_mux = {
++	.debug_offset = 0x11000,
++	.post_div_offset = 0xD000,
++	.cbcr_offset = 0xD004,
++	.src_sel_mask = 0x1FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 4,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "disp_cc_0_debug_mux",
++			.parent_data = &(const struct clk_parent_data) {
++				.fw_name = "nw_gcc_debug_mux",
++				.name = "nw_gcc_debug_mux",
++			},
++			.num_parents = 1,
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *disp_cc_0_nord_clocks[] = {
+ 	[MDSS_DISP_CC_MDSS_ACCU_SHIFT_CLK] = &mdss_0_disp_cc_mdss_accu_shift_clk.clkr,
+ 	[MDSS_DISP_CC_MDSS_AHB1_CLK] = &mdss_0_disp_cc_mdss_ahb1_clk.clkr,
+@@ -1925,6 +1948,7 @@ static struct clk_regmap *disp_cc_0_nord_clocks[] = {
+ 	[MDSS_DISP_CC_PLL3] = &mdss_0_disp_cc_pll3.clkr,
+ 	[MDSS_DISP_CC_SLEEP_CLK_SRC] = &mdss_0_disp_cc_sleep_clk_src.clkr,
+ 	[MDSS_DISP_CC_XO_CLK_SRC] = &mdss_0_disp_cc_xo_clk_src.clkr,
++	[MDSS_DISP_CC_DEBUG_MUX] = &disp_cc_0_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *disp_cc_0_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/dispcc1-nord.c b/drivers/clk/qcom/dispcc1-nord.c
+index 6b4efa735b9e..db2dd5191192 100644
+--- a/drivers/clk/qcom/dispcc1-nord.c
++++ b/drivers/clk/qcom/dispcc1-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -1829,6 +1830,28 @@ static struct gdsc mdss_1_disp_cc_mdss_core_int2_gdsc = {
+ 	.flags = HW_CTRL_TRIGGER | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct clk_debug_mux disp_cc_1_debug_mux = {
++	.debug_offset = 0x11000,
++	.post_div_offset = 0xD000,
++	.cbcr_offset = 0xD004,
++	.src_sel_mask = 0x1FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 4,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "disp_cc_1_debug_mux",
++			.parent_data = &(const struct clk_parent_data) {
++				.fw_name = "nw_gcc_debug_mux",
++				.name = "nw_gcc_debug_mux",
++			},
++			.num_parents = 1,
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *disp_cc_1_nord_clocks[] = {
+ 	[MDSS_DISP_CC_MDSS_ACCU_SHIFT_CLK] = &mdss_1_disp_cc_mdss_accu_shift_clk.clkr,
+ 	[MDSS_DISP_CC_MDSS_AHB1_CLK] = &mdss_1_disp_cc_mdss_ahb1_clk.clkr,
+@@ -1925,6 +1948,7 @@ static struct clk_regmap *disp_cc_1_nord_clocks[] = {
+ 	[MDSS_DISP_CC_PLL3] = &mdss_1_disp_cc_pll3.clkr,
+ 	[MDSS_DISP_CC_SLEEP_CLK_SRC] = &mdss_1_disp_cc_sleep_clk_src.clkr,
+ 	[MDSS_DISP_CC_XO_CLK_SRC] = &mdss_1_disp_cc_xo_clk_src.clkr,
++	[MDSS_DISP_CC_DEBUG_MUX] = &disp_cc_1_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *disp_cc_1_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/gcc-nord.c b/drivers/clk/qcom/gcc-nord.c
+index 5c9d25f53a6d..79c2b798ec18 100644
+--- a/drivers/clk/qcom/gcc-nord.c
++++ b/drivers/clk/qcom/gcc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -1668,6 +1669,30 @@ static struct gdsc gcc_pcie_noc_gdsc = {
+ 	.flags = POLL_CFG_GDSCR | RETAIN_FF_ENABLE | VOTABLE,
+ };
+ 
++static struct measure_clk_data debug_mux_priv = {
++	.ctl_reg = 0x6204C,
++	.status_reg = 0x62050,
++	.xo_div4_cbcr = 0x2F008,
++};
++
++static struct clk_debug_mux gcc_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x62038,
++	.post_div_offset = 0x2F000,
++	.cbcr_offset = 0x2F004,
++	.src_sel_mask = 0x3FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 2,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "gcc_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *gcc_nord_clocks[] = {
+ 	[GCC_BOOT_ROM_AHB_CLK] = &gcc_boot_rom_ahb_clk.clkr,
+ 	[GCC_GP1_CLK] = &gcc_gp1_clk.clkr,
+@@ -1758,6 +1783,7 @@ static struct clk_regmap *gcc_nord_clocks[] = {
+ 	[GCC_QUPV3_WRAP3_S0_CLK_SRC] = &gcc_qupv3_wrap3_s0_clk_src.clkr,
+ 	[GCC_QUPV3_WRAP3_S_AHB_CLK] = &gcc_qupv3_wrap3_s_ahb_clk.clkr,
+ 	[GCC_SMMU_PCIE_QTC_VOTE_CLK] = &gcc_smmu_pcie_qtc_vote_clk.clkr,
++	[GCC_DEBUG_MUX] = &gcc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *gcc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/gpu2cc-nord.c b/drivers/clk/qcom/gpu2cc-nord.c
+index a05ff9fa1506..234bb2322e2d 100644
+--- a/drivers/clk/qcom/gpu2cc-nord.c
++++ b/drivers/clk/qcom/gpu2cc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -444,6 +445,54 @@ static struct gdsc gpu_2_cc_gx_gdsc = {
+ 	.flags = CLAMP_IO | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct measure_clk_data debug_mux_priv = {
++	.ctl_reg = 0x9578,
++	.status_reg = 0x957C,
++	.xo_div4_cbcr = 0x9008,
++};
++
++static struct clk_debug_mux gpu_2_cc_en_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x9154,
++	.post_div_offset = U32_MAX,
++	.cbcr_offset = U32_MAX,
++	.src_sel_mask = 0x1,
++	.src_sel_shift = 0,
++	.post_div_mask = 0x1,
++	.post_div_shift = 0,
++	.post_div_val = 1,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "gpu_2_cc_en_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
++static const struct clk_parent_data gpu_2_cc_debug_mux_parent[] = {
++	{ .hw = &gpu_2_cc_en_debug_mux.clkr.hw },
++};
++
++static struct clk_debug_mux gpu_2_cc_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x9564,
++	.post_div_offset = 0x914C,
++	.cbcr_offset = 0x9150,
++	.src_sel_mask = 0xFF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 2,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "gpu_2_cc_debug_mux",
++			.parent_data = gpu_2_cc_debug_mux_parent,
++			.num_parents = ARRAY_SIZE(gpu_2_cc_debug_mux_parent),
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *gpu_2_cc_nord_clocks[] = {
+ 	[GPU_2_CC_AHB_CLK] = &gpu_2_cc_ahb_clk.clkr,
+ 	[GPU_2_CC_CRC_AHB_CLK] = &gpu_2_cc_crc_ahb_clk.clkr,
+@@ -464,6 +513,8 @@ static struct clk_regmap *gpu_2_cc_nord_clocks[] = {
+ 	[GPU_2_CC_PLL0] = &gpu_2_cc_pll0.clkr,
+ 	[GPU_2_CC_PLL1] = &gpu_2_cc_pll1.clkr,
+ 	[GPU_2_CC_SLEEP_CLK] = &gpu_2_cc_sleep_clk.clkr,
++	[GPU_2_CC_DEBUG_MUX] = &gpu_2_cc_debug_mux.clkr,
++	[GPU_2_CC_EN_DEBUG_MUX] = &gpu_2_cc_en_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *gpu_2_cc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/gpucc-nord.c b/drivers/clk/qcom/gpucc-nord.c
+index f37bc32e80ff..7bd55b909370 100644
+--- a/drivers/clk/qcom/gpucc-nord.c
++++ b/drivers/clk/qcom/gpucc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -491,6 +492,28 @@ static struct gdsc gpu_cc_gx_gdsc = {
+ 	.flags = CLAMP_IO | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct clk_debug_mux gpu_cc_debug_mux = {
++	.debug_offset = 0x9564,
++	.post_div_offset = 0x9284,
++	.cbcr_offset = 0x9288,
++	.src_sel_mask = 0xFF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 2,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "gpu_cc_debug_mux",
++			.parent_data = &(const struct clk_parent_data) {
++				.fw_name = "nw_gcc_debug_mux",
++				.name = "nw_gcc_debug_mux",
++			},
++			.num_parents = 1,
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *gpu_cc_nord_clocks[] = {
+ 	[GPU_CC_ACD_GFX3D_CLK] = &gpu_cc_acd_gfx3d_clk.clkr,
+ 	[GPU_CC_ACMU_CLK] = &gpu_cc_acmu_clk.clkr,
+@@ -514,6 +537,7 @@ static struct clk_regmap *gpu_cc_nord_clocks[] = {
+ 	[GPU_CC_PLL0] = &gpu_cc_pll0.clkr,
+ 	[GPU_CC_PLL1] = &gpu_cc_pll1.clkr,
+ 	[GPU_CC_SLEEP_CLK] = &gpu_cc_sleep_clk.clkr,
++	[GPU_CC_DEBUG_MUX] = &gpu_cc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *gpu_cc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/negcc-nord.c b/drivers/clk/qcom/negcc-nord.c
+index 68ce4d6278ba..c9b420e31c94 100644
+--- a/drivers/clk/qcom/negcc-nord.c
++++ b/drivers/clk/qcom/negcc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -1759,6 +1760,30 @@ static struct gdsc ne_gcc_usb3_sec_phy_gdsc = {
+ 	.flags = POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct measure_clk_data debug_mux_priv = {
++	.ctl_reg = 0x14014,
++	.status_reg = 0x14018,
++	.xo_div4_cbcr = 0x20008,
++};
++
++static struct clk_debug_mux ne_gcc_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x14000,
++	.post_div_offset = 0x20000,
++	.cbcr_offset = 0x20004,
++	.src_sel_mask = 0x3FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 1,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "ne_gcc_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *ne_gcc_nord_clocks[] = {
+ 	[NE_GCC_AGGRE_NOC_UFS_PHY_AXI_CLK] = &ne_gcc_aggre_noc_ufs_phy_axi_clk.clkr,
+ 	[NE_GCC_AGGRE_NOC_USB2_AXI_CLK] = &ne_gcc_aggre_noc_usb2_axi_clk.clkr,
+@@ -1850,6 +1875,7 @@ static struct clk_regmap *ne_gcc_nord_clocks[] = {
+ 	[NE_GCC_USB3_SEC_PHY_COM_AUX_CLK] = &ne_gcc_usb3_sec_phy_com_aux_clk.clkr,
+ 	[NE_GCC_USB3_SEC_PHY_PIPE_CLK] = &ne_gcc_usb3_sec_phy_pipe_clk.clkr,
+ 	[NE_GCC_USB3_SEC_PHY_PIPE_CLK_SRC] = &ne_gcc_usb3_sec_phy_pipe_clk_src.clkr,
++	[NE_GCC_DEBUG_MUX] = &ne_gcc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *ne_gcc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/nwgcc-nord.c b/drivers/clk/qcom/nwgcc-nord.c
+index 1eb8e5313912..31c0bc29ee83 100644
+--- a/drivers/clk/qcom/nwgcc-nord.c
++++ b/drivers/clk/qcom/nwgcc-nord.c
+@@ -5,6 +5,7 @@
+ 
+ #include <linux/clk-provider.h>
+ #include <linux/module.h>
++#include <linux/mfd/syscon.h>
+ #include <linux/platform_device.h>
+ #include <linux/regmap.h>
+ 
+@@ -12,6 +13,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -577,6 +579,74 @@ static struct clk_branch nw_gcc_video_axi1_clk = {
+ 	},
+ };
+ 
++static struct clk_debug_mux mc_cc0_debug_mux = {
++	.period_offset = 0x50,
++	.mux_sel = true,
++	.clkr = {
++		.hw.init = &(struct clk_init_data) {
++			.name = "mc_cc0_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
++static struct clk_debug_mux mc_cc1_debug_mux = {
++	.period_offset = 0x50,
++	.mux_sel = true,
++	.clkr = {
++		.hw.init = &(struct clk_init_data) {
++			.name = "mc_cc1_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
++static struct clk_debug_mux mc_cc2_debug_mux = {
++	.period_offset = 0x50,
++	.mux_sel = true,
++	.clkr = {
++		.hw.init = &(struct clk_init_data) {
++			.name = "mc_cc2_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
++static struct clk_debug_mux mc_cc3_debug_mux = {
++	.period_offset = 0x50,
++	.mux_sel = true,
++	.clkr = {
++		.hw.init = &(struct clk_init_data) {
++			.name = "mc_cc3_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
++static struct measure_clk_data debug_mux_priv = {
++	.ctl_reg = 0x32014,
++	.status_reg = 0x32018,
++	.xo_div4_cbcr = 0x1F008,
++};
++
++static struct clk_debug_mux nw_gcc_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x1F020,
++	.post_div_offset = 0x1F000,
++	.cbcr_offset = 0x1F004,
++	.src_sel_mask = 0x3FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 2,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "nw_gcc_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *nw_gcc_nord_clocks[] = {
+ 	[NW_GCC_ACMU_MUX_CLK] = &nw_gcc_acmu_mux_clk.clkr,
+ 	[NW_GCC_CAMERA_HF_AXI_CLK] = &nw_gcc_camera_hf_axi_clk.clkr,
+@@ -611,6 +681,7 @@ static struct clk_regmap *nw_gcc_nord_clocks[] = {
+ 	[NW_GCC_VIDEO_AXI0_CLK] = &nw_gcc_video_axi0_clk.clkr,
+ 	[NW_GCC_VIDEO_AXI0C_CLK] = &nw_gcc_video_axi0c_clk.clkr,
+ 	[NW_GCC_VIDEO_AXI1_CLK] = &nw_gcc_video_axi1_clk.clkr,
++	[NW_GCC_DEBUG_MUX] = &nw_gcc_debug_mux.clkr,
+ };
+ 
+ static const struct qcom_reset_map nw_gcc_nord_resets[] = {
+@@ -673,6 +744,44 @@ MODULE_DEVICE_TABLE(of, nw_gcc_nord_match_table);
+ 
+ static int nw_gcc_nord_probe(struct platform_device *pdev)
+ {
++	int ret;
++
++	// Register mc_cc0_debug_mux
++	mc_cc0_debug_mux.clkr.regmap = syscon_regmap_lookup_by_phandle(pdev->dev.of_node, "qcom,mccc0");
++	if (IS_ERR(mc_cc0_debug_mux.clkr.regmap))
++		return PTR_ERR(mc_cc0_debug_mux.clkr.regmap);
++
++	ret = devm_clk_hw_register(&pdev->dev, &mc_cc0_debug_mux.clkr.hw);
++	if (ret)
++		return ret;
++
++	// Register mc_cc1_debug_mux
++	mc_cc1_debug_mux.clkr.regmap = syscon_regmap_lookup_by_phandle(pdev->dev.of_node, "qcom,mccc1");
++	if (IS_ERR(mc_cc1_debug_mux.clkr.regmap))
++		return PTR_ERR(mc_cc1_debug_mux.clkr.regmap);
++
++	ret = devm_clk_hw_register(&pdev->dev, &mc_cc1_debug_mux.clkr.hw);
++	if (ret)
++		return ret;
++
++	// Register mc_cc2_debug_mux
++	mc_cc2_debug_mux.clkr.regmap = syscon_regmap_lookup_by_phandle(pdev->dev.of_node, "qcom,mccc2");
++	if (IS_ERR(mc_cc2_debug_mux.clkr.regmap))
++		return PTR_ERR(mc_cc2_debug_mux.clkr.regmap);
++
++	ret = devm_clk_hw_register(&pdev->dev, &mc_cc2_debug_mux.clkr.hw);
++	if (ret)
++		return ret;
++
++	// Register mc_cc3_debug_mux
++	mc_cc3_debug_mux.clkr.regmap = syscon_regmap_lookup_by_phandle(pdev->dev.of_node, "qcom,mccc3");
++	if (IS_ERR(mc_cc3_debug_mux.clkr.regmap))
++		return PTR_ERR(mc_cc3_debug_mux.clkr.regmap);
++
++	ret = devm_clk_hw_register(&pdev->dev, &mc_cc3_debug_mux.clkr.hw);
++	if (ret)
++		return ret;
++
+ 	return qcom_cc_probe(pdev, &nw_gcc_nord_desc);
+ }
+ 
+diff --git a/drivers/clk/qcom/segcc-nord.c b/drivers/clk/qcom/segcc-nord.c
+index ef97da3852e3..92c79346048e 100644
+--- a/drivers/clk/qcom/segcc-nord.c
++++ b/drivers/clk/qcom/segcc-nord.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -1480,6 +1481,30 @@ static struct gdsc se_gcc_emac1_gdsc = {
+ 	.flags = POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct measure_clk_data debug_mux_priv = {
++	.ctl_reg = 0x1D710,
++	.status_reg = 0x1D714,
++	.xo_div4_cbcr = 0x18008,
++};
++
++static struct clk_debug_mux se_gcc_debug_mux = {
++	.priv = &debug_mux_priv,
++	.debug_offset = 0x18020,
++	.post_div_offset = 0x18000,
++	.cbcr_offset = 0x18004,
++	.src_sel_mask = 0x3FF,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 2,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "se_gcc_debug_mux",
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *se_gcc_nord_clocks[] = {
+ 	[SE_GCC_EEE_EMAC0_CLK] = &se_gcc_eee_emac0_clk.clkr,
+ 	[SE_GCC_EEE_EMAC0_CLK_SRC] = &se_gcc_eee_emac0_clk_src.clkr,
+@@ -1560,6 +1585,7 @@ static struct clk_regmap *se_gcc_nord_clocks[] = {
+ 	[SE_GCC_QUPV3_WRAP1_S6_CLK] = &se_gcc_qupv3_wrap1_s6_clk.clkr,
+ 	[SE_GCC_QUPV3_WRAP1_S6_CLK_SRC] = &se_gcc_qupv3_wrap1_s6_clk_src.clkr,
+ 	[SE_GCC_QUPV3_WRAP1_S_AHB_CLK] = &se_gcc_qupv3_wrap1_s_ahb_clk.clkr,
++	[SE_GCC_DEBUG_MUX] = &se_gcc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *se_gcc_nord_gdscs[] = {
+diff --git a/drivers/clk/qcom/videocc-glymur.c b/drivers/clk/qcom/videocc-glymur.c
+index 2776140de355..c5764bccf383 100644
+--- a/drivers/clk/qcom/videocc-glymur.c
++++ b/drivers/clk/qcom/videocc-glymur.c
+@@ -12,6 +12,7 @@
+ 
+ #include "clk-alpha-pll.h"
+ #include "clk-branch.h"
++#include "clk-debug.h"
+ #include "clk-pll.h"
+ #include "clk-rcg.h"
+ #include "clk-regmap.h"
+@@ -454,6 +455,28 @@ static struct gdsc video_cc_mvs1_gdsc = {
+ 	.flags = HW_CTRL_TRIGGER | POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+ };
+ 
++static struct clk_debug_mux video_cc_debug_mux = {
++	.debug_offset = 0x9A4C,
++	.post_div_offset = 0x80E4,
++	.cbcr_offset = 0x80E8,
++	.src_sel_mask = 0x3F,
++	.src_sel_shift = 0,
++	.post_div_mask = 0xF,
++	.post_div_shift = 0,
++	.post_div_val = 3,
++	.clkr = {
++		.hw.init = &(const struct clk_init_data) {
++			.name = "video_cc_debug_mux",
++			.parent_data = &(const struct clk_parent_data) {
++				.fw_name = "nw_gcc_debug_mux",
++				.name = "nw_gcc_debug_mux",
++			},
++			.num_parents = 1,
++			.ops = &clk_debug_mux_ops,
++		},
++	},
++};
++
+ static struct clk_regmap *video_cc_glymur_clocks[] = {
+ 	[VIDEO_CC_AHB_CLK_SRC] = &video_cc_ahb_clk_src.clkr,
+ 	[VIDEO_CC_MVS0_CLK] = &video_cc_mvs0_clk.clkr,
+@@ -472,6 +495,7 @@ static struct clk_regmap *video_cc_glymur_clocks[] = {
+ 	[VIDEO_CC_PLL0] = &video_cc_pll0.clkr,
+ 	[VIDEO_CC_SLEEP_CLK_SRC] = &video_cc_sleep_clk_src.clkr,
+ 	[VIDEO_CC_XO_CLK_SRC] = &video_cc_xo_clk_src.clkr,
++	[VIDEO_CC_DEBUG_MUX] = &video_cc_debug_mux.clkr,
+ };
+ 
+ static struct gdsc *video_cc_glymur_gdscs[] = {
+-- 
+2.34.1
+
