@@ -1,0 +1,40 @@
+From 30b0d30a71657d791c68321fa9d9d087a581f06b Mon Sep 17 00:00:00 2001
+From: Imran Shaik <imran.shaik@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 13:45:09 +0530
+Subject: [PATCH 3/3] arm64: dts: qcom: nord: Add mccc syscon device node
+
+Add the memory controller clock controller (MCCC) syscon node and wire
+it to the NWGCC through the qcom,mccc phandle. This lets the NWGCC debug
+mux read the memory controller clock period for frequency measurement on
+the Qualcomm Nord platform.
+
+Signed-off-by: Imran Shaik <imran.shaik@oss.qualcomm.com>
+---
+ arch/arm64/boot/dts/qcom/nord-embedded.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/nord-embedded.dtsi b/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
+index 149166d3b7a5..8b5750f10c7b 100644
+--- a/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
++++ b/arch/arm64/boot/dts/qcom/nord-embedded.dtsi
+@@ -2885,11 +2885,17 @@ segcc: clock-controller@8a00000 {
+ 		#power-domain-cells = <1>;
+ 	};
+ 
++	mccc0: syscon@2108A000 {
++		compatible = "syscon";
++		reg = <0x0 0x2108A000 0x0 0x54>;
++	};
++
+ 	nwgcc: clock-controller@8b00000 {
+ 		compatible = "qcom,nord-nwgcc";
+ 		reg = <0x0 0x08b00000 0x0 0xf4200>;
+ 		clocks = <&bi_tcxo_div2>,
+ 			 <&sleep_clk>;
++		qcom,mccc0 = <&mccc0>;
+ 		#clock-cells = <1>;
+ 		#reset-cells = <1>;
+ 		#power-domain-cells = <1>;
+-- 
+2.34.1
+
