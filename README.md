@@ -28,7 +28,7 @@ This project hosts out-of-tree Linux kernel clk debug patches for linux-next, pl
    /path/to/clk-debug-tools-for-qualcomm-linux/apply_patches.sh <platform>
    ```
 
-   Supported `<platform>` values: `sa8775p`, `qcs8300`, `qcs615`, `sc7280`, `nord`.
+   Supported `<platform>` values: `sa8775p`, `qcs8300`, `qcs615`, `sc7280`, `nord`, `shikra`.
    For example, for SA8775P:
 
    ```sh

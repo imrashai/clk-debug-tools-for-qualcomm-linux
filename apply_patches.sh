@@ -12,6 +12,7 @@
 #   soc/qcs615/    - QCS615 gcc bindings, gcc driver (standalone)
 #   soc/sc7280/    - SC7280 bindings, clock controllers, dts (standalone)
 #   soc/nord/      - Nord bindings, clock controllers, dts (standalone)
+#   soc/shikra/    - Shikra bindings, clock controllers, dts (standalone)
 #
 # QCS8300 reuses the SA8775P shared clock-controller drivers (camcc / dispcc /
 # gpucc / videocc / gcc-sa8775p), so the QCS8300 build also needs the SA8775P
@@ -19,8 +20,9 @@
 #   0002-clk-qcom-sa8775p-Add-debug-mux-for-clock-controllers.patch
 # and the SA8775P bindings patch that defines the *_DEBUG_MUX IDs it consumes.
 #
-# QCS615, SC7280 and Nord are standalone: each has its own bindings and clock
-# controller debug muxes and does not reuse any SA8775P shared clock controller.
+# QCS615, SC7280, Nord and Shikra are standalone: each has its own bindings
+# and clock controller debug muxes and does not reuse any SA8775P shared
+# clock controller.
 #
 # Patches are applied to the kernel git tree at the current working directory
 # (override with -C/--tree); the patch files are read from the patch location.
@@ -31,12 +33,13 @@
 #   ./apply_patches.sh qcs615                  # common + standalone QCS615 series
 #   ./apply_patches.sh sc7280                  # common + standalone SC7280 series
 #   ./apply_patches.sh nord                    # common + standalone Nord series
+#   ./apply_patches.sh shikra                  # common + standalone Shikra series
 #   ./apply_patches.sh -d /path/to/patches sa8775p
 #   ./apply_patches.sh -C /path/to/kernel -d /path/to/patches qcs8300
 #
 # Options:
 #   -d, --dir DIR   directory containing common/ and soc/{sa8775p,qcs8300,
-#                   qcs615,sc7280,nord}/
+#                   qcs615,sc7280,nord,shikra}/
 #                   (default: the directory containing this script)
 #   -C, --tree DIR  kernel git worktree to apply into (default: current dir)
 #   -c, --check     dry-run: verify the patches apply, do not commit
@@ -57,6 +60,7 @@ QCS8300_SUBDIR="soc/qcs8300"
 QCS615_SUBDIR="soc/qcs615"
 SC7280_SUBDIR="soc/sc7280"
 NORD_SUBDIR="soc/nord"
+SHIKRA_SUBDIR="soc/shikra"
 
 # SA8775P patches the QCS8300 build depends on (shared clock controllers +
 # the bindings that define the clock IDs those controllers reference).
@@ -132,8 +136,8 @@ main() {
 			-C|--tree)  shift; [ $# -gt 0 ] || die "-C/--tree needs an argument"; KERNEL_DIR="$1" ;;
 			-c|--check) CHECK_ONLY=1 ;;
 			-h|--help)  usage 0 ;;
-			sa8775p|qcs8300|qcs615|sc7280|nord) platform="$1" ;;
-			*) die "unknown argument: $1 (expected sa8775p, qcs8300, qcs615, sc7280 or nord)" ;;
+			sa8775p|qcs8300|qcs615|sc7280|nord|shikra) platform="$1" ;;
+			*) die "unknown argument: $1 (expected sa8775p, qcs8300, qcs615, sc7280, nord or shikra)" ;;
 		esac
 		shift
 	done
@@ -149,6 +153,7 @@ main() {
 	local qcs615_dir="$PATCH_ROOT/$QCS615_SUBDIR"
 	local sc7280_dir="$PATCH_ROOT/$SC7280_SUBDIR"
 	local nord_dir="$PATCH_ROOT/$NORD_SUBDIR"
+	local shikra_dir="$PATCH_ROOT/$SHIKRA_SUBDIR"
 
 	# Move into the kernel tree; all git operations run here.
 	[ -d "$KERNEL_DIR" ] || die "kernel tree not found: $KERNEL_DIR"
@@ -196,6 +201,12 @@ main() {
 		# SA8775P clock-controller patches are needed.
 		echo "==> Applying Nord series"
 		apply_dir "$nord_dir"
+		;;
+	shikra)
+		# Shikra is standalone (own bindings + clock controllers); no shared
+		# SA8775P clock-controller patches are needed.
+		echo "==> Applying Shikra series"
+		apply_dir "$shikra_dir"
 		;;
 	esac
 
